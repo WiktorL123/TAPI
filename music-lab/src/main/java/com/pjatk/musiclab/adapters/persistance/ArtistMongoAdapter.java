@@ -1,0 +1,55 @@
+package com.pjatk.musiclab.adapters.persistance;
+
+import com.pjatk.musiclab.adapters.persistance.repositories.ArtistsRepository;
+import com.pjatk.musiclab.application.port.out.ArtistReadPort;
+import com.pjatk.musiclab.domain.Artist;
+import com.pjatk.musiclab.domain.FlattenedTrack;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+@Component
+@RequiredArgsConstructor
+public class ArtistMongoAdapter implements ArtistReadPort {
+
+    private final ArtistsRepository repo;
+
+    @Override
+    public List<Artist> findByNamePrefix(String prefix, Pageable pageable) {
+        String pattern = (prefix == null || prefix.isBlank())
+                ? ".*"
+                : "^" + Pattern.quote(prefix);
+
+        return repo.findByNamePrefixRegex(pattern, pageable).stream()
+                .map(d -> new Artist(d.getName()))
+                .toList();
+    }
+
+    @Override
+    public List<FlattenedTrack> searchTracks(String q, String genre, Pageable pageable) {
+        if ((q == null || q.isBlank()) && (genre == null || genre.isBlank())) {
+            return repo.searchAll(pageable).stream()
+                    .map(v -> new FlattenedTrack(v.getArtistName(), v.getTrackName(), v.getGenre()))
+                    .toList();
+        }
+        if (q != null && !q.isBlank() && (genre == null || genre.isBlank())) {
+            String qRegex = Pattern.quote(q); // tylko fragment, bez '^' – test chce contains
+            return repo.searchByQ(qRegex, pageable).stream()
+                    .map(v -> new FlattenedTrack(v.getArtistName(), v.getTrackName(), v.getGenre()))
+                    .toList();
+        }
+        if ((q == null || q.isBlank()) && genre != null && !genre.isBlank()) {
+            return repo.searchByGenre(genre, pageable).stream()
+                    .map(v -> new FlattenedTrack(v.getArtistName(), v.getTrackName(), v.getGenre()))
+                    .toList();
+        }
+        String qRegex = Pattern.quote(q);
+        return repo.searchByQAndGenre(qRegex, genre, pageable).stream()
+                .map(v -> new FlattenedTrack(v.getArtistName(), v.getTrackName(), v.getGenre()))
+                .toList();
+    }
+}
+

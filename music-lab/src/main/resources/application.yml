@@ -1,0 +1,11 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/admin
+      username: admin
+      password: haslo123
+server:
+  port: 8080
+springdoc:
+  api-docs.enabled: true
+  swagger-ui.enabled: true
