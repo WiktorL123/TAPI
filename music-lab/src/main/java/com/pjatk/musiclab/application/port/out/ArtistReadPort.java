@@ -9,5 +9,6 @@ import java.util.List;
 public interface ArtistReadPort {
     List<Artist> findByNamePrefix(String prefix, Pageable pageable);
     List<FlattenedTrack> searchTracks(String q, String genre, Pageable pageable);
+    void createArtist(Artist artist);
 }
 

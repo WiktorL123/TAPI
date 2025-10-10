@@ -1,9 +1,13 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/admin
-      username: admin
-      password: haslo123
+      uri: mongodb://admin:haslo123@localhost:27019/musiclab?authSource=admin
+
+#      username: admin
+#      password: haslo123
+#      authentication-database: admin
+#      host: localhost
+#      port: 27019
 server:
   port: 8080
 springdoc:
