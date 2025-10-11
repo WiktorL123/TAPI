@@ -1,21 +1,39 @@
 package com.pjatk.musiclab.adapters.persistance;
 
+import com.pjatk.musiclab.domain.CreateArtistResponse;
+import org.springframework.dao.DuplicateKeyException;
 import com.pjatk.musiclab.adapters.persistance.repositories.ArtistsRepository;
 import com.pjatk.musiclab.application.port.out.ArtistReadPort;
+import com.pjatk.musiclab.application.port.out.CreateArtistPort;
 import com.pjatk.musiclab.domain.Artist;
+import com.pjatk.musiclab.domain.CreateArtistCommand;
 import com.pjatk.musiclab.domain.FlattenedTrack;
+import com.pjatk.musiclab.domain.exception.ArtistAlreadyExistsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
-public class ArtistMongoAdapter implements ArtistReadPort {
+public class ArtistMongoAdapter implements ArtistReadPort, CreateArtistPort {
 
     private final ArtistsRepository repo;
+
+
+    @Override
+    public CreateArtistResponse createArtist(CreateArtistCommand createCommand){
+        try{
+            var document = new MongoArtistDocument();
+            document.setId(null);
+            document.setName(createCommand.name());
+            var toSave = repo.insert(document);
+            return new CreateArtistResponse(toSave.getName(), document.getId());
+        }catch (DuplicateKeyException e){
+            throw new ArtistAlreadyExistsException("Artist with name " + createCommand.name() + " already exists ");
+        }
+    }
 
     @Override
     public List<Artist> findByNamePrefix(String prefix, Pageable pageable) {

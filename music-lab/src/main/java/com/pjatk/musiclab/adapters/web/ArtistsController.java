@@ -1,10 +1,14 @@
 package com.pjatk.musiclab.adapters.web;
 
 import com.pjatk.musiclab.adapters.web.contract.ArtistDto;
+import com.pjatk.musiclab.adapters.web.contract.CreateArtistDto;
+import com.pjatk.musiclab.adapters.web.contract.CreateArtistResponseDto;
+import com.pjatk.musiclab.application.port.in.IHandleCreateArtist;
 import com.pjatk.musiclab.application.port.in.ListArtistsQuery;
-import com.pjatk.musiclab.domain.Artist;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,6 +19,8 @@ import java.util.List;
 public class ArtistsController {
 
     private final ListArtistsQuery listArtists;
+    private final IHandleCreateArtist createArtist;
+
 
     @GetMapping
     public List<ArtistDto> list(
@@ -24,5 +30,16 @@ public class ArtistsController {
     ) {
         return listArtists.listByNamePrefix(name, PageRequest.of(page, size))
                 .stream().map(ArtistDto::from).toList();
+                        //.map(dto =>from(dto)
+    }
+
+    @PostMapping
+    public ResponseEntity<CreateArtistResponseDto> create(@RequestBody CreateArtistDto dto) {
+        var response = createArtist.createArtist(dto.toCommand());
+        var location = java.net.URI.create("/artists/" + response.id());
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .location(location)
+                .body(CreateArtistResponseDto.from(response));
     }
 }

@@ -1,7 +1,8 @@
-package com.pjatk.musiclab.domain.exception;
+package com.pjatk.musiclab.adapters.web.error;
 
 import com.pjatk.musiclab.adapters.web.contract.ErrorDto;
-import org.apache.coyote.Response;
+import com.pjatk.musiclab.domain.exception.ArtistAlreadyExistsException;
+import com.pjatk.musiclab.domain.exception.NameNotProvidedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,5 +14,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDto> handleArtistAlreadyExists(ArtistAlreadyExistsException ex){
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorDto("ARTIST_EXISTS", ex.getMessage()));
+    }
+
+    @ExceptionHandler(NameNotProvidedException.class)
+    public ResponseEntity<ErrorDto> handleNameNotProvided(NameNotProvidedException ex){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorDto("NAME_NOT_PROVDED", ex.getMessage()));
     }
 }

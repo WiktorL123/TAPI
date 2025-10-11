@@ -1,4 +1,4 @@
 package com.pjatk.musiclab.domain;
 
-public record CreateArtistResponse() {
+public record CreateArtistResponse(String name, String id) {
 }

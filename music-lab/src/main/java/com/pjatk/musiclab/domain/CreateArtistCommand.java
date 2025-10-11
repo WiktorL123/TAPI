@@ -1,4 +1,3 @@
 package com.pjatk.musiclab.domain;
 
-public class CreateArtistCommand {
-}
+public record CreateArtistCommand(String name) { }
