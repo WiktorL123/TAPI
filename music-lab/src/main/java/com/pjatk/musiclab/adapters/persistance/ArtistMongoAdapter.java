@@ -1,15 +1,14 @@
 package com.pjatk.musiclab.adapters.persistance;
 
 import com.pjatk.musiclab.application.port.out.ArtistDeletePort;
-import com.pjatk.musiclab.domain.CreateArtistResponse;
+import com.pjatk.musiclab.application.port.out.ArtistUpdatePort;
+import com.pjatk.musiclab.domain.*;
 import com.pjatk.musiclab.domain.exception.NotFoundException;
+import com.pjatk.musiclab.domain.exception.UpdateArtistResponse;
 import org.springframework.dao.DuplicateKeyException;
 import com.pjatk.musiclab.adapters.persistance.repositories.ArtistsRepository;
 import com.pjatk.musiclab.application.port.out.ArtistReadPort;
 import com.pjatk.musiclab.application.port.out.CreateArtistPort;
-import com.pjatk.musiclab.domain.Artist;
-import com.pjatk.musiclab.domain.CreateArtistCommand;
-import com.pjatk.musiclab.domain.FlattenedTrack;
 import com.pjatk.musiclab.domain.exception.ArtistAlreadyExistsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.crossstore.ChangeSetPersister;
@@ -20,10 +19,19 @@ import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
-public class ArtistMongoAdapter implements ArtistReadPort, CreateArtistPort, ArtistDeletePort {
+public class ArtistMongoAdapter implements ArtistReadPort, CreateArtistPort, ArtistDeletePort, ArtistUpdatePort {
 
     private final ArtistsRepository repo;
 
+    @Override
+    public UpdateArtistResponse update(UpdateArtistCommand cmd, String id) {
+        var existing = repo.existsById(id);
+        if (!existing) throw new NotFoundException("No artist with id" + id + " found");
+        var toSave = new MongoArtistDocument();
+        toSave.setName(cmd.name());
+        var saved = repo.save(toSave);
+        return new UpdateArtistResponse(saved.getName(), saved.getId());
+    }
 
     @Override
     public void delete(String id) {
