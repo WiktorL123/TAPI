@@ -1,6 +1,8 @@
 package com.pjatk.musiclab.adapters.persistance;
 
+import com.pjatk.musiclab.application.port.out.ArtistDeletePort;
 import com.pjatk.musiclab.domain.CreateArtistResponse;
+import com.pjatk.musiclab.domain.exception.NotFoundException;
 import org.springframework.dao.DuplicateKeyException;
 import com.pjatk.musiclab.adapters.persistance.repositories.ArtistsRepository;
 import com.pjatk.musiclab.application.port.out.ArtistReadPort;
@@ -10,6 +12,7 @@ import com.pjatk.musiclab.domain.CreateArtistCommand;
 import com.pjatk.musiclab.domain.FlattenedTrack;
 import com.pjatk.musiclab.domain.exception.ArtistAlreadyExistsException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -17,10 +20,17 @@ import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
-public class ArtistMongoAdapter implements ArtistReadPort, CreateArtistPort {
+public class ArtistMongoAdapter implements ArtistReadPort, CreateArtistPort, ArtistDeletePort {
 
     private final ArtistsRepository repo;
 
+
+    @Override
+    public void delete(String id) {
+            var doc = repo.existsById(id);
+            if (!doc) throw new NotFoundException("No artist with id" + id + " found");
+            repo.deleteById(id);
+    }
 
     @Override
     public CreateArtistResponse createArtist(CreateArtistCommand createCommand){

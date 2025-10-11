@@ -3,6 +3,7 @@ package com.pjatk.musiclab.adapters.web.error;
 import com.pjatk.musiclab.adapters.web.contract.ErrorDto;
 import com.pjatk.musiclab.domain.exception.ArtistAlreadyExistsException;
 import com.pjatk.musiclab.domain.exception.NameNotProvidedException;
+import com.pjatk.musiclab.domain.exception.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,5 +22,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDto("NAME_NOT_PROVDED", ex.getMessage()));
+    }
+
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorDto> handleIllegalArgument(IllegalArgumentException exception){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorDto("ID_NOT_PROVIDED", exception.getMessage()));
+    }
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorDto> handleNotFound(NotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDto("NOT_FOUND", exception.getMessage()));
     }
 }

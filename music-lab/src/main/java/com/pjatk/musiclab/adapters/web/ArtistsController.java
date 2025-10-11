@@ -4,9 +4,11 @@ import com.pjatk.musiclab.adapters.web.contract.ArtistDto;
 import com.pjatk.musiclab.adapters.web.contract.CreateArtistDto;
 import com.pjatk.musiclab.adapters.web.contract.CreateArtistResponseDto;
 import com.pjatk.musiclab.application.port.in.IHandleCreateArtist;
+import com.pjatk.musiclab.application.port.in.IHandleDelete;
 import com.pjatk.musiclab.application.port.in.ListArtistsQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ public class ArtistsController {
 
     private final ListArtistsQuery listArtists;
     private final IHandleCreateArtist createArtist;
+    private final IHandleDelete deleteArtist;
 
 
     @GetMapping
@@ -41,5 +44,11 @@ public class ArtistsController {
                 .status(HttpStatus.CREATED)
                 .location(location)
                 .body(CreateArtistResponseDto.from(response));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") String id){
+            deleteArtist.delete(id);
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }
