@@ -21,14 +21,24 @@ public class MongoCustomerAdapter implements SalesReportQueryPort {
     @Override
     public Map<String, BigDecimal> salesPerCustomerQuery() {
         var raports = customersRepository.salesPerCustomer();
-        var map = raports
+        var reportsMap = raports
                 .stream()
                 .collect(Collectors
                         .toMap(
                                 report ->report.email(),
-                                report->report.total() ));
-        return  map;
+                                report->report.total()
+                        ));
+        return  reportsMap;
 
+    }
+    public Map<String, BigDecimal> salesByMonthQuery(String id, String from, String to){
+        return customersRepository.salesByMonth(id, from, to)
+                .stream()
+                .collect(Collectors
+                        .toMap(
+                                report ->report.yearMonth(),
+                                report->report.total()
+                        ));
     }
 
 }

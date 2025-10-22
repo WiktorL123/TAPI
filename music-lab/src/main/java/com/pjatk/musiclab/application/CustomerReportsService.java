@@ -1,7 +1,7 @@
 package com.pjatk.musiclab.application;
 
-import com.pjatk.musiclab.adapters.persistance.MongoCustomerAdapter;
-import com.pjatk.musiclab.application.port.in.ChartGeneratorPort;
+import com.pjatk.musiclab.application.port.in.GenerateReportUseCase;
+import com.pjatk.musiclab.application.port.out.ChartGeneratorPort;
 import com.pjatk.musiclab.application.port.out.SalesReportQueryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -9,22 +9,44 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class CustomerReportsService {
+public class CustomerReportsService implements GenerateReportUseCase {
     private final SalesReportQueryPort adapter;
     private final ChartGeneratorPort chartGenerator;
 
-    public byte[] showReports(){
-      var raports =  adapter.salesPerCustomerQuery();
-      List<String> emails = new ArrayList<>(raports.keySet());
-      List<Number> totals = raports.values().
-              stream().
-              map(v->(Number) v.doubleValue()).
-              toList();
-      raports.forEach((key, value) -> System.out.println("email: " + key + " value: " + value));
+    private List<Number> bigDecimalToNumber(List<BigDecimal> list){
+     return list.stream()
+                .map(v->(Number) v.doubleValue())
+                .toList();
+    }
 
-      return chartGenerator.generateBarChart(emails, totals );
+    @Override
+    public byte[] generateSalesPerCustomerReport() {
+        var raports =  adapter.salesPerCustomerQuery();
+        List<String> emails = new ArrayList<>(raports.keySet());
+        List<Number> totals = raports.values().
+                stream().
+                map(v->(Number) v.doubleValue()).
+                toList();
+        raports.forEach((key, value) -> System.out.println("email: " + key + " value: " + value));
+
+        return chartGenerator.generateBarChart(emails, totals );
+    }
+
+    @Override
+    public byte[] generateSalesByMonthReport(String customerId, String from, String to) {
+        var byMonthReports = adapter.salesByMonthQuery(customerId, from, to);
+        System.out.println("By month:");
+        byMonthReports.forEach((k, v) -> System.out.println("year month: "+ k + " total "+ v));
+        List<String> emails = new ArrayList<>(byMonthReports.keySet());
+        var totals = byMonthReports
+                .values()
+                .stream()
+                .toList();
+        var numbers = bigDecimalToNumber(totals);
+        return chartGenerator.generateLineChart(emails, numbers);
     }
 }

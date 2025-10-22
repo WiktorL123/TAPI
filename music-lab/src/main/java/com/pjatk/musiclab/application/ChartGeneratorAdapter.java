@@ -1,9 +1,13 @@
 package com.pjatk.musiclab.application;
-import com.pjatk.musiclab.application.port.in.ChartGeneratorPort;
+import com.pjatk.musiclab.application.port.out.ChartGeneratorPort;
+import org.knowm.xchart.BitmapEncoder;
 import org.knowm.xchart.CategoryChartBuilder;
-import org.knowm.xchart.SwingWrapper;
+import org.knowm.xchart.XYChart;
+import org.knowm.xchart.XYChartBuilder;
+import org.knowm.xchart.style.XYStyler;
 import org.springframework.stereotype.Component;
 
+import javax.imageio.ImageIO;
 import java.util.List;
 @Component
 public class ChartGeneratorAdapter implements ChartGeneratorPort {
@@ -32,5 +36,25 @@ public class ChartGeneratorAdapter implements ChartGeneratorPort {
                 throw new RuntimeException("Failed to encode chart", e);
             }
 
+    }
+    public byte[] generateLineChart(List<String> xLabels, List<Number> totals){
+        XYChart chart = new XYChartBuilder()
+                .width(3000)
+                .height(1000)
+                .title("Sales by Month")
+                .xAxisTitle("Month")
+                .yAxisTitle("total")
+                .build();
+
+        XYStyler style = chart.getStyler();
+        chart.addSeries("Sales", xLabels, totals);
+        var image = BitmapEncoder.getBufferedImage(chart);
+
+        try(var baos = new java.io.ByteArrayOutputStream()){
+            ImageIO.write(image, "png", baos);
+            return baos.toByteArray();
+        }catch (Exception e){
+            throw new RuntimeException("Failed to encode chart", e);
+        }
     }
 }
