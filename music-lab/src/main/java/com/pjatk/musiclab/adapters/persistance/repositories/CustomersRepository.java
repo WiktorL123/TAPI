@@ -30,4 +30,12 @@ public interface CustomersRepository extends MongoRepository<MongoCustomerDocume
     })
     List<SalesPerMonth> salesByMonth(String id, String from, String to);
 
+    @Aggregation(pipeline = {
+            "{ $unwind: '$invoices' }",
+            "{ $group: { _id: '$address.country', total: { $sum: { $ifNull: ['$invoices.total', 0] } } } }",
+            "{ $project: { _id: 0, country: '$_id', total: { $round: ['$total', 2] } } }",
+            "{ $sort: { total: -1 } }"
+    })
+    List<SalesPerCountry> salesByCountry();
+
 }

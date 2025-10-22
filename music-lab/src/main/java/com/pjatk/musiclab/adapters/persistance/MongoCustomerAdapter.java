@@ -2,7 +2,7 @@ package com.pjatk.musiclab.adapters.persistance;
 
 import com.pjatk.musiclab.adapters.persistance.repositories.CustomersRepository;
 import com.pjatk.musiclab.application.port.out.SalesReportQueryPort;
-import com.pjatk.musiclab.domain.SalesPerCustomer;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import com.pjatk.musiclab.adapters.persistance.repositories.SalesPerCountry;
@@ -41,4 +41,16 @@ public class MongoCustomerAdapter implements SalesReportQueryPort {
                         ));
     }
 
+    @Override
+    public Map<String, BigDecimal> salesByCountry() {
+        return customersRepository
+                .salesByCountry()
+                .stream()
+                .collect(Collectors
+                        .toMap(
+                               sale->sale.country(),
+                                sale->sale.total()
+                        ));
+
+    }
 }

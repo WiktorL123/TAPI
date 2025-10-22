@@ -1,13 +1,11 @@
 package com.pjatk.musiclab.application;
 import com.pjatk.musiclab.application.port.out.ChartGeneratorPort;
-import org.knowm.xchart.BitmapEncoder;
-import org.knowm.xchart.CategoryChartBuilder;
-import org.knowm.xchart.XYChart;
-import org.knowm.xchart.XYChartBuilder;
+import org.knowm.xchart.*;
 import org.knowm.xchart.style.XYStyler;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -50,28 +48,24 @@ public class ChartGeneratorAdapter implements ChartGeneratorPort {
                 .yAxisTitle("Total")
                 .build();
 
-        // 🔹 zamiana etykiet (String) na indeksy numeryczne
         List<Number> xIndexes = IntStream.range(0, xLabels.size())
                 .mapToObj(i -> (Number) i)
                 .toList();
 
-        // 🔹 dodaj serię danych
         chart.addSeries("Sales", xIndexes, totals);
 
-        // 🔹 funkcja formatująca etykiety osi X
         chart.setCustomXAxisTickLabelsFormatter(x -> {
             int index = x.intValue();
             return (index >= 0 && index < xLabels.size()) ? xLabels.get(index) : "";
         });
 
-        // 🔹 styl
+
         XYStyler style = chart.getStyler();
         style.setMarkerSize(8);
         style.setLegendVisible(true);
         style.setChartTitleVisible(true);
-        style.setXAxisTickMarkSpacingHint(100); // trochę luzu między etykietami
+        style.setXAxisTickMarkSpacingHint(100);
 
-        // 🔹 renderuj do PNG
         var image = BitmapEncoder.getBufferedImage(chart);
         try (var baos = new java.io.ByteArrayOutputStream()) {
             ImageIO.write(image, "png", baos);
@@ -81,5 +75,26 @@ public class ChartGeneratorAdapter implements ChartGeneratorPort {
         }
     }
 
+    @Override
+    public byte[] generatePieChart(Map<String, Number> chartData) {
+        PieChart chart = new PieChartBuilder()
+                .width(3000)
+                .height(1000)
+                .title("Sales Per Country")
+                .build();
+        var style = chart.getStyler();
 
+        style.setLegendVisible(true);
+        chart.getStyler().setPlotContentSize(.9);
+        chart.getStyler().setStartAngleInDegrees(90);
+
+        chartData.forEach(chart::addSeries);
+        try(ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            BitmapEncoder.saveBitmap(chart, baos, BitmapEncoder.BitmapFormat.PNG);
+            return baos.toByteArray();
+        }
+        catch (Exception e){
+            throw new RuntimeException("Failed to encode chart", e);
+        }
+    }
 }

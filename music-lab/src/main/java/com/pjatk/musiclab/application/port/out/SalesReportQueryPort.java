@@ -12,4 +12,5 @@ public interface SalesReportQueryPort {
             @Nullable String from,
             @Nullable String to
             );
+    Map<String, BigDecimal> salesByCountry();
 }

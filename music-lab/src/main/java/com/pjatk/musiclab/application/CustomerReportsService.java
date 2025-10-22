@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -49,4 +51,21 @@ public class CustomerReportsService implements GenerateReportUseCase {
         var numbers = bigDecimalToNumber(totals);
         return chartGenerator.generateLineChart(yearMonths, numbers);
     }
+
+    @Override
+    public byte[] generateSalesByCountryReport() {
+        Map<String, Number> chartData = adapter.salesByCountry().entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        e -> e.getValue().doubleValue(), // BigDecimal → Number
+                        (a, b) -> a,
+                        LinkedHashMap::new
+                ));
+        return chartGenerator.generatePieChart(chartData);
+
+//        var reports =  adapter.salesByCountry();
+//        reports.forEach((v, k) -> System.out.println(v +"  " +k));
+//        return new byte[0];
+    }
+
 }
