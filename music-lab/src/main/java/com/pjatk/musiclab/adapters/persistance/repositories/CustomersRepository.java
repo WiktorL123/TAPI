@@ -17,18 +17,44 @@ public interface CustomersRepository extends MongoRepository<MongoCustomerDocume
     List<SalesPerCustomer> salesPerCustomer();
 
     @Aggregation(pipeline = {
+            // (1) dopasowanie klienta po _id albo brak filtra gdy id == null
+            "{ \"$match\": { \"$expr\": { \"$or\": [" +
+                    "{ \"$eq\": [ ?0, null ] }," +
+                    "{ \"$eq\": [ { \"$toString\": \"$_id\" }, ?0 ] }" +
+                    "] } } }",
+
+            // (2) invoices
             "{ \"$unwind\": \"$invoices\" }",
-            "{ \"$addFields\": { \"ym\": { \"$substr\": [\"$invoices.invoice_date\", 0, 7] } } }",
+
+            // (3) ym = YYYY/MM niezależnie od typu (Date/String)
+            "{ \"$set\": { " +
+                    "\"ym\": { \"$cond\": [" +
+                    "{ \"$eq\": [ { \"$type\": \"$invoices.invoice_date\" }, \"date\" ] }," +
+                    "{ \"$dateToString\": { \"format\": \"%Y/%m\", \"date\": \"$invoices.invoice_date\" } }," +
+                    "{ \"$replaceAll\": { " +
+                    "\"input\": { \"$substrBytes\": [ \"$invoices.invoice_date\", 0, 7 ] }, " +
+                    "\"find\": \"-\", " +
+                    "\"replacement\": \"/\" } }" +
+                    "] } } }",
+
+            // (4) brak filtra dat, bo from/to null – ale zostawiamy warunek ogólny
             "{ \"$match\": { \"$expr\": { \"$and\": [" +
-                    "{ \"$or\": [ { \"$eq\": [ ?0, null ] }, { \"$eq\": [ \"$email\", ?0 ] } ] }," +
                     "{ \"$or\": [ { \"$eq\": [ ?1, null ] }, { \"$gte\": [ \"$ym\", ?1 ] } ] }," +
                     "{ \"$or\": [ { \"$eq\": [ ?2, null ] }, { \"$lte\": [ \"$ym\", ?2 ] } ] }" +
                     "] } } }",
-            "{ \"$group\": { \"_id\": \"$ym\", \"total\": { \"$sum\": { \"$ifNull\": [ \"$invoices.total\", 0 ] } } } }",
+
+            // (5) group
+            "{ \"$group\": { \"_id\": \"$ym\", " +
+                    "\"total\": { \"$sum\": { \"$ifNull\": [ \"$invoices.total\", 0 ] } } } }",
+
+            // (6) project + sort
             "{ \"$project\": { \"_id\": 0, \"yearMonth\": \"$_id\", \"total\": 1 } }",
             "{ \"$sort\": { \"yearMonth\": 1 } }"
     })
     List<SalesPerMonth> salesByMonth(String id, String from, String to);
+
+
+
 
     @Aggregation(pipeline = {
             "{ $unwind: '$invoices' }",

@@ -40,6 +40,7 @@ public class CustomerReportsService implements GenerateReportUseCase {
 
     @Override
     public byte[] generateSalesByMonthReport(String customerId, String from, String to) {
+        System.out.println(customerId);
         var byMonthReports = adapter.salesByMonthQuery(customerId, from, to);
         System.out.println("By month:");
         byMonthReports.forEach((k, v) -> System.out.println("year month: "+ k + " total "+ v));
@@ -50,6 +51,7 @@ public class CustomerReportsService implements GenerateReportUseCase {
                 .toList();
         var numbers = bigDecimalToNumber(totals);
         return chartGenerator.generateLineChart(yearMonths, numbers);
+//        return new byte[0];
     }
 
     @Override

@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDto> handleIllegalArgument(IllegalArgumentException exception){
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorDto("ID_NOT_PROVIDED", exception.getMessage()));
+                .body(new ErrorDto("ILLEGAL_ARGMENT", exception.getMessage()));
     }
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorDto> handleNotFound(NotFoundException exception){
