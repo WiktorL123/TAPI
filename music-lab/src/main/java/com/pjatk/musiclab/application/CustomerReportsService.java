@@ -41,12 +41,12 @@ public class CustomerReportsService implements GenerateReportUseCase {
         var byMonthReports = adapter.salesByMonthQuery(customerId, from, to);
         System.out.println("By month:");
         byMonthReports.forEach((k, v) -> System.out.println("year month: "+ k + " total "+ v));
-        List<String> emails = new ArrayList<>(byMonthReports.keySet());
+        List<String> yearMonths = new ArrayList<>(byMonthReports.keySet());
         var totals = byMonthReports
                 .values()
                 .stream()
                 .toList();
         var numbers = bigDecimalToNumber(totals);
-        return chartGenerator.generateLineChart(emails, numbers);
+        return chartGenerator.generateLineChart(yearMonths, numbers);
     }
 }

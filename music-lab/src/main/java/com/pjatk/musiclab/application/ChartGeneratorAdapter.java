@@ -9,6 +9,10 @@ import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 @Component
 public class ChartGeneratorAdapter implements ChartGeneratorPort {
     @Override
@@ -37,24 +41,45 @@ public class ChartGeneratorAdapter implements ChartGeneratorPort {
             }
 
     }
-    public byte[] generateLineChart(List<String> xLabels, List<Number> totals){
+    public byte[] generateLineChart(List<String> xLabels, List<Number> totals) {
         XYChart chart = new XYChartBuilder()
                 .width(3000)
                 .height(1000)
                 .title("Sales by Month")
                 .xAxisTitle("Month")
-                .yAxisTitle("total")
+                .yAxisTitle("Total")
                 .build();
 
-        XYStyler style = chart.getStyler();
-        chart.addSeries("Sales", xLabels, totals);
-        var image = BitmapEncoder.getBufferedImage(chart);
+        // 🔹 zamiana etykiet (String) na indeksy numeryczne
+        List<Number> xIndexes = IntStream.range(0, xLabels.size())
+                .mapToObj(i -> (Number) i)
+                .toList();
 
-        try(var baos = new java.io.ByteArrayOutputStream()){
+        // 🔹 dodaj serię danych
+        chart.addSeries("Sales", xIndexes, totals);
+
+        // 🔹 funkcja formatująca etykiety osi X
+        chart.setCustomXAxisTickLabelsFormatter(x -> {
+            int index = x.intValue();
+            return (index >= 0 && index < xLabels.size()) ? xLabels.get(index) : "";
+        });
+
+        // 🔹 styl
+        XYStyler style = chart.getStyler();
+        style.setMarkerSize(8);
+        style.setLegendVisible(true);
+        style.setChartTitleVisible(true);
+        style.setXAxisTickMarkSpacingHint(100); // trochę luzu między etykietami
+
+        // 🔹 renderuj do PNG
+        var image = BitmapEncoder.getBufferedImage(chart);
+        try (var baos = new java.io.ByteArrayOutputStream()) {
             ImageIO.write(image, "png", baos);
             return baos.toByteArray();
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("Failed to encode chart", e);
         }
     }
+
+
 }
