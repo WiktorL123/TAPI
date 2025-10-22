@@ -23,7 +23,7 @@ public class ChartController {
     ){
        return  service.generateSalesByMonthReport(customerId, from, to);
     }
-    @GetMapping(value = "/sales-per-country.png", produces = "image/png")
+    @GetMapping(value = "/sales-by-country.png", produces = "image/png")
     public @ResponseBody byte[] generateSalesPerCountryReport(){
         return  service.generateSalesByCountryReport();
     }
